@@ -1,12 +1,10 @@
 // Packages
-import React, { useEffect, useRef } from "react"
-import gsap from 'gsap';
+import React, { useEffect, useRef, useState } from "react"
 import { NavLink } from "react-router-dom";
 import Slider from 'react-slick';
 
-// Images & Modular Styling
-import truckImage from '../images/truck.png'
-import backgroundImage from '../images/background.png'
+// Video & Modular Styling
+import videoBg from '../videos/background.mp4'
 import homeStyles from '../styles/Home.module.sass'
 
 // About Section Image
@@ -65,24 +63,49 @@ const Home = () => {
         fifthClient,
     ]
 
-    //Refs
-    const background = useRef()
-    const truck = useRef()
+    //GSAP - Removed
 
-    //GSAP 
+    // Video Logic for Smooth Loop
+    const videoRef1 = useRef(null);
+    const videoRef2 = useRef(null);
+    const [activeVideo, setActiveVideo] = useState(1);
+
+    const handleTimeUpdate = () => {
+        const currentVideo = activeVideo === 1 ? videoRef1.current : videoRef2.current;
+        const nextVideo = activeVideo === 1 ? videoRef2.current : videoRef1.current;
+
+        if (currentVideo && nextVideo) {
+            const timeRemaining = currentVideo.duration - currentVideo.currentTime;
+
+            // Trigger cross-fade earlier (1.5s before end) to overlap with 1s transition
+            if (timeRemaining < 1.5 && nextVideo.paused) {
+                nextVideo.currentTime = 0;
+                nextVideo.play()
+                    .then(() => setActiveVideo(activeVideo === 1 ? 2 : 1))
+                    .catch(e => console.error("Video play failed", e));
+            }
+        }
+    };
+
+    // Cleanup inactive video after transition (assumes 1s transition)
     useEffect(() => {
-        // animation for background image (from opacity 0 to 1)
-        gsap.fromTo(background.current, { opacity: 0 }, { opacity: 1, delay: .9, duration: 1.25, ease: 'power1.inOut' })
-        // animation for truck image sliding from right 750px to the declared origin or original position
-        gsap.fromTo(truck.current, { x: 750 }, { x: 0, delay: 2.25, duration: 1.3, ease: 'power0.inOut' })
-    }, [])
+        const timer = setTimeout(() => {
+            const inactiveVideo = activeVideo === 1 ? videoRef2.current : videoRef1.current;
+            if (inactiveVideo) {
+                inactiveVideo.pause();
+                inactiveVideo.currentTime = 0;
+            }
+        }, 1500); // Wait 1.5s (longer than transition) before stopping previous video
+
+        return () => clearTimeout(timer);
+    }, [activeVideo]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
 
     return <div>
-        <div className={homeStyles.heroSection} ref={background}>
+        <div className={homeStyles.heroSection}>
             <div className={homeStyles.heroContent} >
                 <h1>One stop solution for Refrigerated Vehicles</h1>
                 <p>Providing comprehensive services for all your Refrigerated Vehicles needs</p>
@@ -90,13 +113,34 @@ const Home = () => {
                     <div className='primaryBtn'>Request a Quote</div>
                 </NavLink>
             </div>
-            <div className={homeStyles.backgroundWrapper}>
-                <div className={homeStyles.truckImage}>
-                    <img ref={truck} src={truckImage} alt='truck' />
-                </div>
-                <div className={homeStyles.heroBackground}>
-                    <img src={backgroundImage} alt='snow background' />
-                </div>
+            <div className={homeStyles.videoBackground}>
+                {/* Video 1 (Bottom Layer) - Always Opacity 1 */}
+                <video
+                    ref={videoRef1}
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    onTimeUpdate={activeVideo === 1 ? handleTimeUpdate : null}
+                    style={{ opacity: 1, zIndex: 1 }}
+                >
+                    <source src={videoBg} type="video/mp4" />
+                </video>
+
+                {/* Video 2 (Top Layer) - Fades In/Out */}
+                <video
+                    ref={videoRef2}
+                    muted
+                    playsInline
+                    preload="auto"
+                    onTimeUpdate={activeVideo === 2 ? handleTimeUpdate : null}
+                    style={{
+                        opacity: activeVideo === 2 ? 1 : 0,
+                        zIndex: 2
+                    }}
+                >
+                    <source src={videoBg} type="video/mp4" />
+                </video>
             </div>
         </div>
         <div className={homeStyles.featuresSection}>

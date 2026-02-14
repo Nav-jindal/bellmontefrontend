@@ -7,6 +7,15 @@
     justify-content: space-between
     align-items: center
     margin-bottom:  $sectionMargin
+    
+    &.homeNavbar
+        position: absolute
+        top: 0
+        left: 0
+        width: 100%
+        z-index: 100
+        background-color: transparent
+
     .logo
         display: flex
         font-family: sans-serif !important
@@ -76,3 +85,13 @@
     .hamburgerMenu
         display: block
         cursor: pointer
+
+@media screen and (max-width: 600px)
+    .navbar
+        padding: 20px $OffsetMargin
+        .logo
+            gap: 5px
+            img
+                max-width: 50px
+            .logoName
+                max-width: 200px

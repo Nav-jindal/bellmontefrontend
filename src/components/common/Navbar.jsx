@@ -1,6 +1,6 @@
 // Packages
 import React, { useState } from 'react'
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 // Images & Styling
 import appLogo from '../../images/logo.svg'
@@ -14,9 +14,11 @@ const Navbar = () => {
 
     // States
     const [toggleMobileNavOverlay, setToggleMobileNavOverlay] = useState(false)
+    const location = useLocation();
+    const isHomePage = location.pathname === '/';
 
     return <>
-        <nav className={navStyle.navbar} >
+        <nav className={`${navStyle.navbar} ${isHomePage ? navStyle.homeNavbar : ''}`} >
             <div className={navStyle.logo}>
                 <img src={appLogo} alt='Bellmonte Motors' />
                 <div>
